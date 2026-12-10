@@ -14,12 +14,11 @@ def criar_tabuleiro():
 
     return tabuleiro
     
- 
 def mostrar_tabuleiro(tabuleiro):
-       #exibir somente tabuleiro
-        for linha in tabuleiro:
-            print(linha)
-    
+    #exibir somente tabuleiro
+    for linha in tabuleiro:
+        print(linha)
+
 def validar_tabuleiro_inicial(tabuleiro):
     pecas_pretas = 0
     pecas_brancas = 0
@@ -89,11 +88,38 @@ def copiar_tabuleiro(tabuleiro):
         copia.append(linha.copy())
     return copia
     
-
-
-
+def gerar_chave_estado(tabuleiro, jogador):
+    posicoes = []
+    for linha in tabuleiro:
+        posicoes.append(tuple(linha))
+    return (jogador,tuple(posicoes))
 
 tabuleiro = criar_tabuleiro()
+jogador_1 = 1
+jogador_2 = -1
 
+class EstadoJogo():
+    def __init__(self, tabuleiro:list,jogador:int,contador:int = 0):
+        self.tabuleiro = copiar_tabuleiro(tabuleiro)
+        self.jogador = jogador
+        self.historico:dict  = {}
+        self.contador = contador
+
+    def alternar_turno(self):
+        self.jogador *= -1
+    
+    def registrar_estado(self):
+        chave = gerar_chave_estado(self.tabuleiro,self.jogador)
+        if chave in self.historico:
+            self.historico[chave] += 1
+        else: 
+            self.historico[chave] = 1
+            
+    def copiar_estado(self):
+        estado = EstadoJogo(self.tabuleiro,self.jogador)
+        estado.historico = self.historico.copy()
+        estado.contador = self.contador
+        return estado
+    
 
 
