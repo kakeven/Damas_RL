@@ -94,9 +94,41 @@ def gerar_chave_estado(tabuleiro, jogador):
         posicoes.append(tuple(linha))
     return (jogador,tuple(posicoes))
 
+def posicao_valida(linha, coluna):
+    return 0 <= linha < 8 and 0 <= coluna < 8
+
+def gerar_movimentos_validos(tabuleiro, linha, coluna, jogador):
+    movimentos = []
+    direcao = -jogador
+    movimento_vertical = linha+direcao
+    direita = coluna +1
+    esquerda = coluna -1
+    if posicao_valida(linha,coluna) is False:
+        return []
+    
+    if tabuleiro[linha][coluna] != jogador:
+        return []
+    
+    if posicao_valida(movimento_vertical,direita) and tabuleiro[movimento_vertical][direita] == 0:
+        movimentos.append((movimento_vertical,direita))
+    
+    if posicao_valida(movimento_vertical,esquerda) and tabuleiro[movimento_vertical][esquerda] == 0 :
+        movimentos.append((movimento_vertical,esquerda))
+    
+    return movimentos
+
+
 tabuleiro = criar_tabuleiro()
 jogador_1 = 1
 jogador_2 = -1
+
+mostrar_tabuleiro(tabuleiro)
+tabuleiro_teste = [[0] * 8 for _ in range(8)]
+
+tabuleiro_teste[4][7] = 1
+
+print(gerar_movimentos_validos(tabuleiro_teste, 4, 7, 1))
+
 
 class EstadoJogo():
     def __init__(self, tabuleiro:list,jogador:int,contador:int = 0):
@@ -121,5 +153,5 @@ class EstadoJogo():
         estado.contador = self.contador
         return estado
     
-
+   
 
