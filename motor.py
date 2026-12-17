@@ -17,7 +17,8 @@ def criar_tabuleiro():
 def mostrar_tabuleiro(tabuleiro):
     #exibir somente tabuleiro
     for linha in tabuleiro:
-        print(linha)
+        print(" ".join(f"[{peca:2}]" for peca in linha))
+        
 
 def validar_tabuleiro_inicial(tabuleiro):
     pecas_pretas = 0
@@ -117,17 +118,66 @@ def gerar_movimentos_validos(tabuleiro, linha, coluna, jogador):
     
     return movimentos
 
+def gerar_capturas_validas(tabuleiro, linha, coluna, jogador):
+    destinos = []
+    direcao = -jogador
+    frente = linha+direcao
+    tras = linha - direcao
+    direita = coluna + 1
+    esquerda = coluna - 1
+    
+    if posicao_valida(linha,coluna) is False:
+            return []
+
+    if tabuleiro[linha][coluna] != jogador:
+            return []
+    
+    if posicao_valida(frente+direcao,direita+1) and tabuleiro[frente][direita]*jogador<0 and  tabuleiro[frente+direcao][direita+1] == 0:
+        destinos.append((frente+direcao,direita+1))
+    
+    if posicao_valida(frente+direcao,esquerda-1) and tabuleiro[frente][esquerda]*jogador<0 and  tabuleiro[frente+direcao][esquerda-1] == 0:
+        destinos.append((frente+direcao,esquerda-1))
+    
+    if posicao_valida(tras-direcao,direita+1) and tabuleiro[tras][direita]*jogador<0 and  tabuleiro[tras-direcao][direita+1] == 0:
+        destinos.append((tras-direcao,direita+1))
+    
+    if posicao_valida(tras-direcao,esquerda-1) and tabuleiro[tras][esquerda]*jogador<0 and  tabuleiro[tras-direcao][esquerda-1] == 0:
+            destinos.append((tras-direcao,esquerda-1))
+    
+    
+    
+    return destinos
 
 tabuleiro = criar_tabuleiro()
 jogador_1 = 1
 jogador_2 = -1
 
 mostrar_tabuleiro(tabuleiro)
-tabuleiro_teste = [[0] * 8 for _ in range(8)]
 
-tabuleiro_teste[4][7] = 1
+def aplicar_jogada(tabuleiro, origem, destino):
+    linha_origem,coluna_origem = origem
+    linha_destino,coluna_destino = destino
+    
+    
+    
+    
+    peca = tabuleiro[linha_origem][coluna_origem]
+    
+    linha_capturada = (linha_origem + linha_destino) // 2
+    coluna_capturada = (coluna_origem + coluna_destino) // 2
+    if abs(linha_destino - linha_origem) == 2:
+        tabuleiro[linha_capturada][coluna_capturada] = 0
+    
+    tabuleiro[linha_origem][coluna_origem] = 0
+    
+    tabuleiro[linha_destino][coluna_destino] = peca
+    
 
-print(gerar_movimentos_validos(tabuleiro_teste, 4, 7, 1))
+
+
+
+
+
 
 
 class EstadoJogo():
