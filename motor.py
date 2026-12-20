@@ -1,3 +1,5 @@
+from tabuleiro import tabuleiro_capturas
+
 def criar_tabuleiro():
     tabuleiro = [[0 for _ in range(0,8)] for _ in range(0,8)]
     pretas = -1
@@ -19,7 +21,6 @@ def mostrar_tabuleiro(tabuleiro):
     for linha in tabuleiro:
         print(" ".join(f"[{peca:2}]" for peca in linha))
         
-
 def validar_tabuleiro_inicial(tabuleiro):
     pecas_pretas = 0
     pecas_brancas = 0
@@ -132,15 +133,19 @@ def gerar_capturas_validas(tabuleiro, linha, coluna, jogador):
     if tabuleiro[linha][coluna] != jogador:
             return []
     
+    #diagonal superior direita
     if posicao_valida(frente+direcao,direita+1) and tabuleiro[frente][direita]*jogador<0 and  tabuleiro[frente+direcao][direita+1] == 0:
         destinos.append((frente+direcao,direita+1))
     
+    #diagonal superior esquerda
     if posicao_valida(frente+direcao,esquerda-1) and tabuleiro[frente][esquerda]*jogador<0 and  tabuleiro[frente+direcao][esquerda-1] == 0:
         destinos.append((frente+direcao,esquerda-1))
     
+    #diagonal inferior direita
     if posicao_valida(tras-direcao,direita+1) and tabuleiro[tras][direita]*jogador<0 and  tabuleiro[tras-direcao][direita+1] == 0:
         destinos.append((tras-direcao,direita+1))
     
+    #diagonal inferior esquerda
     if posicao_valida(tras-direcao,esquerda-1) and tabuleiro[tras][esquerda]*jogador<0 and  tabuleiro[tras-direcao][esquerda-1] == 0:
             destinos.append((tras-direcao,esquerda-1))
     
@@ -148,18 +153,9 @@ def gerar_capturas_validas(tabuleiro, linha, coluna, jogador):
     
     return destinos
 
-tabuleiro = criar_tabuleiro()
-jogador_1 = 1
-jogador_2 = -1
-
-mostrar_tabuleiro(tabuleiro)
-
 def aplicar_jogada(tabuleiro, origem, destino):
     linha_origem,coluna_origem = origem
     linha_destino,coluna_destino = destino
-    
-    
-    
     
     peca = tabuleiro[linha_origem][coluna_origem]
     
@@ -172,12 +168,81 @@ def aplicar_jogada(tabuleiro, origem, destino):
     
     tabuleiro[linha_destino][coluna_destino] = peca
     
+def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None):
+    caminhos = []
+    copias_tabuleiro = []
+    movimentos = gerar_capturas_validas(tabuleiro,linha,coluna,jogador)
+    qtd_mov = len(movimentos)
+    resultados = []
+    if trajeto is None:
+        trajeto = [(linha, coluna)]
 
+    if not movimentos:
+        if len(trajeto) > 1:
+            return [trajeto]
+        return []
+        
+    
+    
+    for i in range(qtd_mov):
+        caminhos.append(trajeto + [movimentos[i]])
+        copias_tabuleiro.append(copiar_tabuleiro(tabuleiro))
+        
+    
+    for i,caminho in enumerate(caminhos):
+        
+        l,c = caminho[-1]
+        aplicar_jogada(copias_tabuleiro[i],(linha,coluna),(l,c)) #aplico a jogado  e em seguida gero novamente os caminhos
+        resultado = gerar_capturas_multiplas(copias_tabuleiro[i],l,c,jogador,trajeto=caminho)
+        resultados.extend(resultado)
+    return resultados
 
+resultados = gerar_capturas_multiplas
 
+def filtrar_capturas_maximas(caminhos):
+    maiores = []
+    tamanho = 0
+    for caminho in caminhos:
+        if len(caminho)>tamanho:
+            maiores = []
+            tamanho = len(caminho)
+            maiores.append(caminho)
+        elif len(caminho)==tamanho:
+            maiores.append(caminho)
+            
+    return maiores
 
+def gerar_acoes_validas(tabuleiro, jogador):
+    pecas_origem = localizar_pecas(tabuleiro,jogador)
+    capturas = []
+    movimentos = []
+    if not pecas_origem:
+        pecas_origem = []
+    
+    for linha,coluna in pecas_origem:
+        origem = (linha,coluna)
+        capturas.extend(gerar_capturas_multiplas(tabuleiro,linha,coluna,jogador))
+        destinos= gerar_movimentos_validos(tabuleiro,linha,coluna,jogador)
 
+        for destino in destinos:
+            movimentos.append([origem,destino])
 
+    if capturas:
+        capturas = filtrar_capturas_maximas(capturas)
+        return capturas
+    
+    print(f"capturas: {capturas}")
+    print(f"movimentos: {movimentos}")
+    
+    return movimentos
+    
+    
+    
+    
+    
+tabuleiro = criar_tabuleiro()
+jogador_1 = 1
+jogador_2 = -1
 
 
 class EstadoJogo():
