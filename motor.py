@@ -99,6 +99,14 @@ def gerar_chave_estado(tabuleiro, jogador):
 def posicao_valida(linha, coluna):
     return 0 <= linha < 8 and 0 <= coluna < 8
 
+def mover_peca(tabuleiro, origem, destino):
+    l,c = origem
+    peca = tabuleiro[l][c]
+    tabuleiro[l][c] = 0
+    
+    l,c = destino
+    tabuleiro[l][c] = peca
+
 def gerar_movimentos_validos(tabuleiro, linha, coluna, jogador):
     movimentos = []
     direcao = -jogador
@@ -119,13 +127,16 @@ def gerar_movimentos_validos(tabuleiro, linha, coluna, jogador):
     
     return movimentos
 
-def gerar_capturas_validas(tabuleiro, linha, coluna, jogador):
+def gerar_capturas_validas(tabuleiro, linha, coluna, jogador, capturadas = None):
     destinos = []
     direcao = -jogador
     frente = linha+direcao
     tras = linha - direcao
     direita = coluna + 1
     esquerda = coluna - 1
+    
+    if capturadas is None:
+        capturadas = set()
     
     if posicao_valida(linha,coluna) is False:
             return []
@@ -134,44 +145,39 @@ def gerar_capturas_validas(tabuleiro, linha, coluna, jogador):
             return []
     
     #diagonal superior direita
-    if posicao_valida(frente+direcao,direita+1) and tabuleiro[frente][direita]*jogador<0 and  tabuleiro[frente+direcao][direita+1] == 0:
-        destinos.append((frente+direcao,direita+1))
-    
+    if posicao_valida(frente+direcao,direita+1) and tabuleiro[frente][direita]*jogador<0 and  tabuleiro[frente+direcao][direita+1] == 0 and (frente,direita) not in capturadas:
+        destinos.append(((frente+direcao,direita+1),(frente,direita)))
+        
     #diagonal superior esquerda
-    if posicao_valida(frente+direcao,esquerda-1) and tabuleiro[frente][esquerda]*jogador<0 and  tabuleiro[frente+direcao][esquerda-1] == 0:
-        destinos.append((frente+direcao,esquerda-1))
-    
+    if posicao_valida(frente+direcao,esquerda-1) and tabuleiro[frente][esquerda]*jogador<0 and  tabuleiro[frente+direcao][esquerda-1] == 0 and (frente,esquerda) not in capturadas:
+        destinos.append(((frente+direcao,esquerda-1),(frente,esquerda)))
+        
     #diagonal inferior direita
-    if posicao_valida(tras-direcao,direita+1) and tabuleiro[tras][direita]*jogador<0 and  tabuleiro[tras-direcao][direita+1] == 0:
-        destinos.append((tras-direcao,direita+1))
-    
+    if posicao_valida(tras-direcao,direita+1) and tabuleiro[tras][direita]*jogador<0 and  tabuleiro[tras-direcao][direita+1] == 0 and (tras,direita) not in capturadas:
+        destinos.append(((tras-direcao,direita+1),(tras,direita)))
+        
     #diagonal inferior esquerda
-    if posicao_valida(tras-direcao,esquerda-1) and tabuleiro[tras][esquerda]*jogador<0 and  tabuleiro[tras-direcao][esquerda-1] == 0:
-            destinos.append((tras-direcao,esquerda-1))
-    
+    if posicao_valida(tras-direcao,esquerda-1) and tabuleiro[tras][esquerda]*jogador<0 and  tabuleiro[tras-direcao][esquerda-1] == 0 and (tras,esquerda) not in capturadas:
+        destinos.append(((tras-direcao,esquerda-1),(tras,esquerda)))
+        
     
     
     return destinos
 
-def aplicar_jogada(tabuleiro, origem, destino):
-    linha_origem,coluna_origem = origem
-    linha_destino,coluna_destino = destino
+def aplicar_jogada(tabuleiro, trajeto):
+    ...
     
-    peca = tabuleiro[linha_origem][coluna_origem]
-    
-    linha_capturada = (linha_origem + linha_destino) // 2
-    coluna_capturada = (coluna_origem + coluna_destino) // 2
-    if abs(linha_destino - linha_origem) == 2:
-        tabuleiro[linha_capturada][coluna_capturada] = 0
-    
-    tabuleiro[linha_origem][coluna_origem] = 0
-    
-    tabuleiro[linha_destino][coluna_destino] = peca
-    
-def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None):
+def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None,capturadas = None):
     caminhos = []
     copias_tabuleiro = []
-    movimentos = gerar_capturas_validas(tabuleiro,linha,coluna,jogador)
+    if capturadas is None:
+            capturadas = set()
+    
+    if 2 == abs(tabuleiro[linha][coluna]):
+        movimentos = gerar_capturas_dama(tabuleiro,linha,coluna,jogador,capturadas)
+    else:
+        movimentos = gerar_capturas_validas(tabuleiro,linha,coluna,jogador,capturadas)
+    
     qtd_mov = len(movimentos)
     resultados = []
     if trajeto is None:
@@ -185,19 +191,21 @@ def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None):
     
     
     for i in range(qtd_mov):
-        caminhos.append(trajeto + [movimentos[i]])
+        destino,adversario = movimentos[i]
+        
+        caminhos.append(trajeto + [destino])
         copias_tabuleiro.append(copiar_tabuleiro(tabuleiro))
         
     
     for i,caminho in enumerate(caminhos):
-        
-        l,c = caminho[-1]
-        aplicar_jogada(copias_tabuleiro[i],(linha,coluna),(l,c)) #aplico a jogado  e em seguida gero novamente os caminhos
-        resultado = gerar_capturas_multiplas(copias_tabuleiro[i],l,c,jogador,trajeto=caminho)
+        destino, adversario = movimentos[i]
+        novas_capturas = capturadas.copy()
+        novas_capturas.add(adversario)
+        l,c = destino
+        mover_peca(copias_tabuleiro[i],(linha,coluna),(l,c)) #aplico a jogado  e em seguida gero novamente os caminhos
+        resultado = gerar_capturas_multiplas(copias_tabuleiro[i],l,c,jogador,trajeto=caminho,capturadas=novas_capturas)
         resultados.extend(resultado)
     return resultados
-
-resultados = gerar_capturas_multiplas
 
 def filtrar_capturas_maximas(caminhos):
     maiores = []
@@ -236,14 +244,114 @@ def gerar_acoes_validas(tabuleiro, jogador):
     
     return movimentos
     
+def promover_peca(tabuleiro, linha, coluna):
+    peca = tabuleiro[linha][coluna]
+    
+    if linha == 0 and peca==1:
+        tabuleiro[linha][coluna] = 2
+    elif linha ==7 and peca ==-1 :
+        tabuleiro[linha][coluna] = -2
+        
+def gerar_movimentos_dama(tabuleiro, linha, coluna):
+    diagonais = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+    movimentos = []
+    for diagonal in diagonais:
+        l,c = diagonal
+        
+        linha_atual = linha
+        coluna_atual = coluna
+        
+        linha_atual += l
+        coluna_atual += c
+        
+        print(diagonal)
+        while posicao_valida(linha_atual,coluna_atual):
+            if tabuleiro[linha_atual][coluna_atual] != 0:
+                break
+            
+            movimentos.append((linha_atual,coluna_atual))
+            
+            linha_atual +=l
+            coluna_atual +=c
+        
+    return movimentos
+
+def gerar_capturas_dama(tabuleiro, linha, coluna,jogador,capturadas=None):
+    diagonais = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+    capturas = []
+    
+    if capturadas is None:
+        capturadas = set()
+    peca = tabuleiro[linha][coluna]
     
     
+    for diagonal in diagonais:
+        passou = False
+        
+        l,c = diagonal
+        
+        linha_atual = linha
+        coluna_atual = coluna
+        
+        linha_atual += l
+        coluna_atual += c
+        
+
+        while posicao_valida(linha_atual,coluna_atual):
+            
+            if (linha_atual,coluna_atual) in capturadas:
+                break
+            
+            if peca*tabuleiro[linha_atual][coluna_atual]> 0:
+                break
+            
+            if peca*tabuleiro[linha_atual][coluna_atual] < 0:
+                peca_adv = (linha_atual,coluna_atual)
+                if passou is True:
+                    break
+                
+                passou = True
+                linha_atual +=l
+                coluna_atual +=c
+                continue
+            
+           
+            if passou and tabuleiro[linha_atual][coluna_atual] == 0:
+                capturas.append(((linha_atual,coluna_atual),peca_adv))
+            linha_atual +=l
+            coluna_atual +=c
+        
+    return capturas
+
+
     
-    
-tabuleiro = criar_tabuleiro()
+# tabuleiro = criar_tabuleiro()
 jogador_1 = 1
 jogador_2 = -1
 
+tabuleiro = [
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 2, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0]
+]
+
+
+tabuleiro_ = [
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 2, 0, 0, 0],
+    [0, 0, 0, 0, 0, -1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0]
+]
+print(gerar_capturas_dama(tabuleiro_,3,4,1))
 
 class EstadoJogo():
     def __init__(self, tabuleiro:list,jogador:int,contador:int = 0):

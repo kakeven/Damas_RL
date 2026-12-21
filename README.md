@@ -1,134 +1,162 @@
-# Agente inteligente para jogo de damas
+# Damas RL
 
-## 1. Objetivo
+Projeto de estudo e desenvolvimento de um agente inteligente para **damas brasileiras (8×8)**, utilizando Python, busca em árvores e aprendizado por reforço.
 
-Desenvolver um agente capaz de aprender a jogar damas por meio de aprendizado por reforço (Reinforcement Learning — RL), utilizando partidas simuladas para melhorar progressivamente sua capacidade de tomada de decisão.
+O objetivo é construir o motor do jogo e os agentes desde os fundamentos, compreendendo os algoritmos, as estruturas de dados e as decisões de engenharia envolvidas. O agente final aprenderá a avaliar posições por meio de **TD(0) com aproximação linear**.
 
-O foco é implementar os algoritmos de aprendizado e tomada de decisão, evitando depender excessivamente de bibliotecas prontas.
+> **Status:** motor de regras em desenvolvimento. A etapa de inteligência artificial ainda não foi iniciada.
 
-## 2. Tecnologias
+## Estado atual
 
-| Tecnologia | Finalidade |
-|---|---|
-| Python | Linguagem principal |
-| NumPy | Operações matriciais e numéricas |
-| Colorama | Visualização no terminal |
-| Matplotlib | Gráficos de desempenho |
-| Pytest | Testes automatizados |
-| JSON / NumPy | Persistência do aprendizado |
-| Git | Versionamento |
-
-## 3. Escopo funcional
+Progresso em 21/12/2026: 6 de 41 sessões concluídas; sessão 07 em andamento.
 
 ### Motor do jogo
 
-- [ ] Tabuleiro 8×8.
-- [ ] Movimentação e validação de peças.
-- [ ] Captura obrigatória e consecutiva.
-- [ ] Promoção para dama.
-- [ ] Condições de vitória e empate.
-- [ ] Listagem de jogadas válidas.
+- [x] Tabuleiro 8×8 com representação numérica.
+- [x] Validação estrutural e localização de peças.
+- [x] Representação do estado, alternância de turnos, histórico e cópias independentes.
+- [x] Movimentação simples de peças comuns e damas.
+- [x] Capturas de peças comuns e damas.
+- [x] Busca em profundidade (DFS) para sequências de captura.
+- [x] Seleção de capturas majoritárias.
+- [x] Registro das peças capturadas por ramo, mantendo-as no tabuleiro durante a busca.
+- [x] Função de promoção de peças.
+- [x] Geração de ações válidas para peças comuns.
+- [ ] Aplicação de jogadas completas, com remoção das capturadas e promoção ao final.
+- [ ] Integração dos movimentos simples de damas à geração global de ações.
+- [ ] Detecção de vitória, empate e estados terminais.
+- [ ] Validação de regressão do motor completo.
 
-### Agentes adversários
+### Agentes e aprendizado
 
 - [ ] Agente aleatório.
-- [ ] Algoritmo Minimax.
-- [ ] Poda alfa-beta.
+- [ ] Função de avaliação heurística.
+- [ ] Minimax e poda alfa-beta.
+- [ ] Modelagem do ambiente de aprendizado e das recompensas.
+- [ ] Agente TD(0) com função de avaliação linear.
+- [ ] Simulação e treinamento contra adversários de referência.
+- [ ] Persistência dos pesos, avaliação experimental e análise dos resultados.
 
-### Aprendizado por reforço
+## Representação do jogo
 
-- [ ] Representação dos estados.
-- [ ] Definição das ações.
-- [ ] Sistema de recompensas.
-- [ ] Implementação do TD Learning.
-- [ ] Treinamento automatizado.
-- [ ] Salvamento e carregamento do aprendizado.
+O tabuleiro é uma matriz de inteiros. As linhas e colunas são indexadas de 0 a 7.
 
-### Avaliação
+| Valor | Significado |
+|---:|---|
+| 0 | Casa vazia |
+| 1 | Peça comum do jogador 1 |
+| -1 | Peça comum do jogador -1 |
+| 2 | Dama do jogador 1 |
+| -2 | Dama do jogador -1 |
 
-- [ ] Comparação entre agentes.
-- [ ] Taxas de vitória, derrota e empate.
-- [ ] Gráfico de evolução do aprendizado.
-- [ ] Tempo médio de decisão.
-- [ ] Documentação dos resultados.
+O jogador 1 avança em direção à linha 0; o jogador -1, à linha 7. Uma ação é representada pelo trajeto completo, incluindo origem e destinos consecutivos:
 
-## 4. Arquitetura do sistema
+```python
+[(5, 2), (3, 4), (1, 6)]
+```
+
+Os geradores de capturas individuais retornam pares no formato `(destino, coordenada_do_adversario)`. A DFS utiliza essas informações para explorar os caminhos possíveis.
+
+### Regras e busca de capturas
+
+A captura é obrigatória e, quando houver alternativas, devem ser escolhidas as sequências com o maior número de peças capturadas.
+
+A DFS explora cada possibilidade recursivamente, utilizando uma cópia independente do tabuleiro e um conjunto de coordenadas já capturadas por ramo. As peças capturadas permanecem como obstáculos até o fim da jogada, conforme a regra brasileira.
+
+A busca retorna somente os trajetos válidos completos; a execução definitiva da jogada, incluindo remoção de peças e promoção, está em desenvolvimento.
+
+## Arquitetura planejada
 
 ```mermaid
 flowchart TD
-    A[Motor de damas] <--> B[Agente aleatório]
-    A <--> C[Agente Minimax]
-    A <--> D[Agente RL]
+    A[Motor de damas] --> B[Agente aleatório]
+    A --> C[Agente Minimax]
+    A --> D[Agente TD]
     B --> E[Simulador de partidas]
     C --> E
     D --> E
     E --> F[Avaliação de desempenho]
 ```
 
-| Componente | Responsabilidade |
-|---|---|
-| Motor de damas | Gerenciar tabuleiro, regras, estados e ações válidas. |
-| Agente aleatório | Selecionar jogadas válidas aleatoriamente. |
-| Agente Minimax | Selecionar jogadas por busca em árvore com poda alfa-beta. |
-| Agente RL | Aprender a avaliar posições e selecionar jogadas. |
-| Simulador | Automatizar partidas de treinamento e avaliação. |
-| Avaliação | Calcular métricas e gerar gráficos de desempenho. |
+| Componente | Responsabilidade | Estado |
+|---|---|---|
+| Motor | Gerenciar regras, estados e ações válidas | Em desenvolvimento |
+| Agente aleatório | Sortear ações legais | Planejado |
+| Minimax | Avaliar estados futuros com busca e poda alfa-beta | Planejado |
+| Agente TD | Aprender pesos de uma avaliação linear | Planejado |
+| Simulador | Automatizar partidas e treinamento | Planejado |
+| Avaliação | Comparar agentes, métricas e evolução | Planejado |
 
-## 5. Cronograma estimado
+A aproximação linear utilizará características do estado, como material e mobilidade, em uma função de valor parametrizada por pesos. O TD(0) atualizará esses pesos a partir das transições e recompensas, sem armazenar uma tabela de todas as posições possíveis.
 
-| Etapa | Prazo |
-|---|---:|
-| Motor do jogo | 3 dias |
-| Testes e correções | 2 dias |
-| Agente aleatório | 1 dia |
-| Minimax e poda alfa-beta | 3 dias |
-| Aprendizado por reforço | 7 dias |
-| Treinamento e avaliação | 3 dias |
-| Documentação | 1 dia |
-| **Total** | **20 dias** |
+## Tecnologias
 
-## 6. Fora do escopo
+| Tecnologia | Finalidade | Estado |
+|---|---|---|
+| Python | Implementação do motor e dos algoritmos | Em uso |
+| unittest | Testes unitários e de regressão | Em uso |
+| Git | Versionamento | Em uso |
+| NumPy | Operações numéricas e vetores de características | Planejado |
+| Matplotlib | Gráficos de desempenho | Planejado |
+| JSON / NumPy | Persistência dos parâmetros | Planejado |
 
-- Interface gráfica.
-- Aplicativo web ou mobile.
-- Multiplayer online.
-- Banco de dados externo.
-- Hospedagem.
-- Redes neurais profundas.
-- Integração com outros jogos.
-- Utilização de LLMs.
+## Testes
 
-## 7. Critérios de conclusão
+A suíte atual reúne **49 testes unitários e de regressão**, cobrindo promoção, movimentação, capturas, DFS, isolamento dos estados, captura majoritária e ações de peças comuns.
 
-| Critério | Meta |
-|---|---|
-| Motor do jogo | Todas as regras da variante escolhida funcionando. |
-| Autonomia | Agentes jogando partidas completas sem intervenção humana. |
-| Aprendizado | Persistência dos parâmetros aprendidos. |
-| Avaliação | 1.000 partidas de teste contra cada adversário. |
-| Desempenho | Superar consistentemente o agente aleatório. |
-| Evolução | Demonstrar melhoria em relação ao agente não treinado. |
-| Documentação | README com arquitetura, algoritmos e resultados. |
+Os 49 testes foram aprovados na execução local relatada até 21/12/2026. Esse resultado se refere às funcionalidades já implementadas e não representa uma validação de todas as regras do motor.
 
-Vencer o Minimax não será uma exigência para concluir o projeto.
+Para executar a suíte, no diretório de `motor.py`:
 
-## 8. Conhecimentos desenvolvidos
+```bash
+python testes_motor.py
+```
 
-| Área | Intensidade estimada (1–5) |
-|---|---:|
-| Algoritmos e lógica | 5 |
-| Inteligência artificial | 5 |
-| Estruturas de dados | 5 |
-| Engenharia de software | 4 |
-| Matemática computacional | 4 |
-| Probabilidade e estatística | 4 |
-| Tratamento de dados | 1 |
+Ou, com Python unittest:
 
-## 9. Limites técnicos e decisões iniciais
+```bash
+python -m unittest -v testes_motor
+```
 
-- Variante: damas brasileiras (8×8), adotada provisoriamente.
-- Método de aprendizado: TD Learning.
-- Prazo estimado: 20 dias.
-- O TD Learning utilizará uma função de avaliação parametrizada, evitando armazenar individualmente todas as configurações possíveis do tabuleiro.
+## Roadmap de desenvolvimento
 
-> **Regra principal:** nenhuma funcionalidade nova será adicionada antes da conclusão deste escopo. Ideias adicionais ficam reservadas para uma versão 2.
+O projeto segue 41 sessões de aproximadamente 90 minutos (61h30 planejadas), que podem ser distribuídas em mais dias conforme a complexidade dos exercícios.
+
+| Sessões | Etapa | Entrega |
+|---|---|---|
+| 01–08 | Regras e estruturas de dados | Motor testado |
+| 09–15 | IA clássica e busca | Agentes aleatório e Minimax |
+| 16–21 | Fundamentos de RL | Estados, políticas e recompensas |
+| 22–30 | TD Learning | Agente linear treinável |
+| 31–37 | Treinamento | Experimentos reproduzíveis |
+| 38–41 | Avaliação | Métricas, gráficos e documentação |
+
+## Critérios de conclusão
+
+- Motor capaz de executar partidas completas de damas brasileiras.
+- Agentes autônomos, com ações sempre legais.
+- Persistência e carregamento dos parâmetros aprendidos.
+- Avaliação separada do treinamento, com 1.000 partidas por adversário, lados equilibrados e sementes registradas.
+- Comparação de desempenho contra o agente aleatório, Minimax e uma versão não treinada do agente TD.
+- Análise de taxa de vitória, empate, derrota, tempo de decisão e evolução do aprendizado.
+
+Superar o agente aleatório e demonstrar evolução são objetivos experimentais, não resultados já obtidos. Vencer o Minimax não é condição para concluir o projeto.
+
+## Fora do escopo da versão 1
+
+- Interface gráfica, aplicações web ou mobile e multiplayer online.
+- Hospedagem e banco de dados externo.
+- Redes neurais profundas e LLMs.
+- Self-play (reservado para uma versão posterior).
+
+## Autoria e metodologia
+
+Desenvolvimento do motor e estudo dos algoritmos: **Kauã Keven da Silva Benicio**.
+
+O ChatGPT atua como mentor técnico, oferecendo explicações, questionamentos, revisão de código e auxílio na depuração. Os casos de teste automatizados e a padronização da suíte atual foram elaborados pelo ChatGPT; Kauã integrou os testes ao projeto e informou os resultados das execuções locais.
+
+O projeto prioriza a aprendizagem de fundamentos, a implementação progressiva, a corretude das regras e a validação experimental.
+
+## Referência de regras
+
+- [Regras oficiais de jogo de damas — Confederação Brasileira de Jogo de Damas](https://midiasstoragesec.blob.core.windows.net/001/2019/04/cbjd-regras-damas-010113.pdf)
