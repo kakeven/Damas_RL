@@ -1,5 +1,7 @@
 from tabuleiro import tabuleiro_capturas
 
+LIMITE_SEM_PROGRESSO = 40
+
 def criar_tabuleiro():
     tabuleiro = [[0 for _ in range(0,8)] for _ in range(0,8)]
     pretas = -1
@@ -107,6 +109,14 @@ def mover_peca(tabuleiro, origem, destino):
     l,c = destino
     tabuleiro[l][c] = peca
 
+def promover_peca(tabuleiro, linha, coluna):
+    peca = tabuleiro[linha][coluna]
+    
+    if linha == 0 and peca==1:
+        tabuleiro[linha][coluna] = 2
+    elif linha ==7 and peca ==-1 :
+        tabuleiro[linha][coluna] = -2
+
 def gerar_movimentos_validos(tabuleiro, linha, coluna, jogador):
     movimentos = []
     direcao = -jogador
@@ -165,8 +175,52 @@ def gerar_capturas_validas(tabuleiro, linha, coluna, jogador, capturadas = None)
     return destinos
 
 def aplicar_jogada(tabuleiro, trajeto):
-    ...
     
+    tam = len(trajeto)
+    peca_linha,peca_coluna = trajeto[0]
+    fim_linha,fim_coluna = trajeto[-1] 
+    valor_peca = tabuleiro[peca_linha][peca_coluna]
+    
+    capturadas = set()
+    
+    for i in range(tam-1):
+        l_origem,c_origem = trajeto[i]
+        l_destino,c_destino = trajeto[i+1]
+        
+        if l_origem > l_destino:
+            avanco_linha = -1
+        else:
+            avanco_linha = 1
+            
+        if c_origem > c_destino:
+            avanco_coluna = -1
+        else: 
+            avanco_coluna = 1
+        
+        l = l_origem + avanco_linha
+        c = c_origem + avanco_coluna
+        
+        while (l,c) != trajeto[i+1]:
+            
+            if valor_peca*tabuleiro[l][c]<0:
+                capturadas.add((l,c))
+            
+            
+            
+            l+=avanco_linha
+            c+=avanco_coluna
+        
+        mover_peca(tabuleiro,trajeto[i],trajeto[i+1])
+    
+    
+    for captura in capturadas:
+        l,c = captura
+        tabuleiro[l][c] = 0
+        
+    promover_peca(tabuleiro,fim_linha,fim_coluna)
+    
+    return valor_peca,len(capturadas)
+      
 def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None,capturadas = None):
     caminhos = []
     copias_tabuleiro = []
@@ -220,38 +274,6 @@ def filtrar_capturas_maximas(caminhos):
             
     return maiores
 
-def gerar_acoes_validas(tabuleiro, jogador):
-    pecas_origem = localizar_pecas(tabuleiro,jogador)
-    capturas = []
-    movimentos = []
-    if not pecas_origem:
-        pecas_origem = []
-    
-    for linha,coluna in pecas_origem:
-        origem = (linha,coluna)
-        capturas.extend(gerar_capturas_multiplas(tabuleiro,linha,coluna,jogador))
-        destinos= gerar_movimentos_validos(tabuleiro,linha,coluna,jogador)
-
-        for destino in destinos:
-            movimentos.append([origem,destino])
-
-    if capturas:
-        capturas = filtrar_capturas_maximas(capturas)
-        return capturas
-    
-    print(f"capturas: {capturas}")
-    print(f"movimentos: {movimentos}")
-    
-    return movimentos
-    
-def promover_peca(tabuleiro, linha, coluna):
-    peca = tabuleiro[linha][coluna]
-    
-    if linha == 0 and peca==1:
-        tabuleiro[linha][coluna] = 2
-    elif linha ==7 and peca ==-1 :
-        tabuleiro[linha][coluna] = -2
-        
 def gerar_movimentos_dama(tabuleiro, linha, coluna):
     diagonais = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
     movimentos = []
@@ -276,6 +298,30 @@ def gerar_movimentos_dama(tabuleiro, linha, coluna):
         
     return movimentos
 
+def gerar_acoes_validas(tabuleiro, jogador):
+    pecas_origem = localizar_pecas(tabuleiro,jogador)
+    capturas = []
+    movimentos = []
+    if not pecas_origem:
+        pecas_origem = []
+    
+    for linha,coluna in pecas_origem:
+        origem = (linha,coluna)
+        capturas.extend(gerar_capturas_multiplas(tabuleiro,linha,coluna,jogador))
+        if abs(tabuleiro[linha][coluna]) == 2:
+            destinos = gerar_movimentos_dama(tabuleiro,linha,coluna)
+        else:
+            destinos= gerar_movimentos_validos(tabuleiro,linha,coluna,jogador)
+
+        for destino in destinos:
+            movimentos.append([origem,destino])
+
+    if capturas:
+        capturas = filtrar_capturas_maximas(capturas)
+        return capturas
+    
+    return movimentos
+            
 def gerar_capturas_dama(tabuleiro, linha, coluna,jogador,capturadas=None):
     diagonais = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
     capturas = []
@@ -324,7 +370,7 @@ def gerar_capturas_dama(tabuleiro, linha, coluna,jogador,capturadas=None):
     return capturas
 
 
-    
+
 # tabuleiro = criar_tabuleiro()
 jogador_1 = 1
 jogador_2 = -1
@@ -341,40 +387,57 @@ tabuleiro = [
 ]
 
 
-tabuleiro_ = [
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 2, 0, 0, 0],
-    [0, 0, 0, 0, 0, -1, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0]
-]
-print(gerar_capturas_dama(tabuleiro_,3,4,1))
-
 class EstadoJogo():
     def __init__(self, tabuleiro:list,jogador:int,contador:int = 0):
         self.tabuleiro = copiar_tabuleiro(tabuleiro)
         self.jogador = jogador
-        self.historico:dict  = {}
+        self.ocorrencias_estado:dict  = {}
         self.contador = contador
+        
+        self.registrar_estado()
 
     def alternar_turno(self):
         self.jogador *= -1
     
     def registrar_estado(self):
         chave = gerar_chave_estado(self.tabuleiro,self.jogador)
-        if chave in self.historico:
-            self.historico[chave] += 1
+        if chave in self.ocorrencias_estado:
+            self.ocorrencias_estado[chave] += 1
         else: 
-            self.historico[chave] = 1
+            self.ocorrencias_estado[chave] = 1
             
     def copiar_estado(self):
         estado = EstadoJogo(self.tabuleiro,self.jogador)
-        estado.historico = self.historico.copy()
+        estado.ocorrencias_estado = self.ocorrencias_estado.copy()
         estado.contador = self.contador
         return estado
     
    
-
+def verificar_repeticao(estado: EstadoJogo):
+    chave = gerar_chave_estado(estado.tabuleiro,estado.jogador)
+    repeticao = estado.ocorrencias_estado.get(chave,0)
+    if repeticao >=3:
+        return True
+    else:
+        return False
+    
+def decidir_ganhador(estado:EstadoJogo):
+    if not gerar_acoes_validas(estado.tabuleiro,estado.jogador):
+        return estado.jogador * -1
+    elif verificar_repeticao(estado) or estado.contador >= LIMITE_SEM_PROGRESSO:
+        return 0 
+    else:
+        return None
+    
+def aplicar_turno(estado: EstadoJogo, trajeto):
+    peca,qtd_captura=aplicar_jogada(estado.tabuleiro,trajeto)
+    
+    if abs(peca) == 2 and qtd_captura==0:
+        estado.contador +=1
+    else:
+        estado.contador = 0
+    
+    estado.alternar_turno()
+    estado.registrar_estado()
+    
+    

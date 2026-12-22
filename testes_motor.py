@@ -357,5 +357,37 @@ class TestAcoesValidas(unittest.TestCase):
         )
 
 
+    def test_movimentos_dama(self):
+        t = criar_tabuleiro((7, 0, 2))
+        esperado = [
+            [(7, 0), (7-i, i)]
+            for i in range(1, 8)
+        ]
+        self.assertCountEqual(
+            gerar_acoes_validas(t, 1),
+            esperado
+        )
+        
+    def test_captura_majoritaria_dama_e_comum(self):
+        t = criar_tabuleiro(
+            (7, 0, 2),
+            (5, 2, -1),
+            (2, 5, -1),
+            (6, 7, 1),
+            (5, 6, -1)
+        )
+
+        esperado = [
+            [(7, 0), (4, 3), (1, 6)],
+            [(7, 0), (4, 3), (0, 7)],
+            [(7, 0), (3, 4), (1, 6)],
+            [(7, 0), (3, 4), (0, 7)]
+        ]
+
+        self.assertCountEqual(
+            gerar_acoes_validas(t, 1),
+            esperado
+        )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
