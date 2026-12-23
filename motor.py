@@ -370,23 +370,6 @@ def gerar_capturas_dama(tabuleiro, linha, coluna,jogador,capturadas=None):
     return capturas
 
 
-
-# tabuleiro = criar_tabuleiro()
-jogador_1 = 1
-jogador_2 = -1
-
-tabuleiro = [
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 2, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0]
-]
-
-
 class EstadoJogo():
     def __init__(self, tabuleiro:list,jogador:int,contador:int = 0):
         self.tabuleiro = copiar_tabuleiro(tabuleiro)
@@ -439,5 +422,3 @@ def aplicar_turno(estado: EstadoJogo, trajeto):
     
     estado.alternar_turno()
     estado.registrar_estado()
-    
-    
