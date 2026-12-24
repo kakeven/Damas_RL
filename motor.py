@@ -1,4 +1,3 @@
-from tabuleiro import tabuleiro_capturas
 
 LIMITE_SEM_PROGRESSO = 40
 
@@ -228,7 +227,7 @@ def gerar_capturas_multiplas(tabuleiro, linha, coluna, jogador, trajeto = None,c
             capturadas = set()
     
     if 2 == abs(tabuleiro[linha][coluna]):
-        movimentos = gerar_capturas_dama(tabuleiro,linha,coluna,jogador,capturadas)
+        movimentos = gerar_capturas_dama(tabuleiro,linha,coluna,capturadas)
     else:
         movimentos = gerar_capturas_validas(tabuleiro,linha,coluna,jogador,capturadas)
     
@@ -322,7 +321,7 @@ def gerar_acoes_validas(tabuleiro, jogador):
     
     return movimentos
             
-def gerar_capturas_dama(tabuleiro, linha, coluna,jogador,capturadas=None):
+def gerar_capturas_dama(tabuleiro, linha, coluna,capturadas=None):
     diagonais = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
     capturas = []
     
