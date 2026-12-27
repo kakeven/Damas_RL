@@ -1,3 +1,5 @@
+import copy
+
 
 LIMITE_SEM_PROGRESSO = 40
 
@@ -421,3 +423,52 @@ def aplicar_turno(estado: EstadoJogo, trajeto):
     
     estado.alternar_turno()
     estado.registrar_estado()
+
+def gerar_estados_sucessores(estado: EstadoJogo):
+    if decidir_ganhador(estado) is not None:
+       return {}
+    
+    sucessores = {}
+    acoes = gerar_acoes_validas(estado.tabuleiro,estado.jogador)
+    
+    
+    for acao in acoes:
+        copia = copy.deepcopy(estado)
+        aplicar_turno(copia,acao)
+        acao = tuple(acao)
+        
+        sucessores[acao] = copia
+    
+    return sucessores
+
+def analisar_estado(estado:EstadoJogo, jogador: int):
+    tabuleiro = estado.tabuleiro
+    peso_dama = 3
+    peso_acao = 0.1
+    pecas = 0
+    damas = 0
+    adversario = jogador*-1
+    
+    for linha in tabuleiro:
+        pecas+= linha.count(jogador)-linha.count(adversario)
+        damas += linha.count(jogador*2) - linha.count(adversario*2)
+
+
+    damas = damas*peso_dama
+    
+    acoes = len(gerar_acoes_validas(estado.tabuleiro,jogador)) - len(gerar_acoes_validas(estado.tabuleiro,adversario))
+    acoes = acoes *peso_acao
+    
+    total = pecas+damas+acoes
+    
+    return total
+    
+
+tabuleiro = criar_tabuleiro()
+
+estado = EstadoJogo(tabuleiro,1)
+
+analisar_estado(estado,1)
+
+print(analisar_estado(estado, 1))
+print(analisar_estado(estado, -1))
