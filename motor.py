@@ -464,11 +464,64 @@ def analisar_estado(estado:EstadoJogo, jogador: int):
     return total
     
 
-tabuleiro = criar_tabuleiro()
+def minimax(estado: EstadoJogo, profundidade: int, jogador_agente: int):
+    lista = []
+    vitoria = 1000
+    derrota = -1000
+    
+    resultado = decidir_ganhador(estado)
+    
+    if resultado == jogador_agente:
+        return vitoria
+    elif resultado == jogador_agente*-1:
+        return derrota
+    elif resultado == 0:
+        return 0
+    
+    if profundidade == 0:
+        return analisar_estado(estado, jogador_agente)
+    
+    acoes = gerar_estados_sucessores(estado)
+    
+    for acao in acoes.values():
+        lista.append(minimax(acao,profundidade-1,jogador_agente))
+    
+    if estado.jogador == jogador_agente:
+        return max(lista)
+    else: 
+        return min(lista)
+    
+from copy import deepcopy
 
-estado = EstadoJogo(tabuleiro,1)
+tabuleiro = [[0] * 8 for _ in range(8)]
+tabuleiro[2][1] = 1
+tabuleiro[0][3] = -1
 
-analisar_estado(estado,1)
+estado = EstadoJogo(tabuleiro, 1)
 
-print(analisar_estado(estado, 1))
-print(analisar_estado(estado, -1))
+# Limite de profundidade
+assert minimax(estado, 0, 1) == analisar_estado(estado, 1)
+
+# Preservação do estado original
+original = deepcopy(estado.__dict__)
+
+minimax(estado, 4, 1)
+
+assert estado.__dict__ == original
+
+# Empate
+estado.contador = LIMITE_SEM_PROGRESSO
+
+assert minimax(estado, 3, 1) == 0
+assert minimax(estado, 3, -1) == 0
+
+# Estado terminal na profundidade zero
+tabuleiro = [[0] * 8 for _ in range(8)]
+tabuleiro[0][3] = -1
+
+estado = EstadoJogo(tabuleiro, 1)
+
+assert minimax(estado, 0, 1) == -1000
+assert minimax(estado, 0, -1) == 1000
+
+print("Todos os testes passaram!")
