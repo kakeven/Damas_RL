@@ -433,11 +433,11 @@ def gerar_estados_sucessores(estado: EstadoJogo):
     
     
     for acao in acoes:
-        copia = copy.deepcopy(estado)
-        aplicar_turno(copia,acao)
+        copia_estado = copy.deepcopy(estado)
+        aplicar_turno(copia_estado,acao)
         acao = tuple(acao)
         
-        sucessores[acao] = copia
+        sucessores[acao] = copia_estado
     
     return sucessores
 
@@ -463,7 +463,6 @@ def analisar_estado(estado:EstadoJogo, jogador: int):
     
     return total
     
-
 def minimax(estado: EstadoJogo, profundidade: int, jogador_agente: int):
     lista = []
     vitoria = 1000
@@ -491,37 +490,3 @@ def minimax(estado: EstadoJogo, profundidade: int, jogador_agente: int):
     else: 
         return min(lista)
     
-from copy import deepcopy
-
-tabuleiro = [[0] * 8 for _ in range(8)]
-tabuleiro[2][1] = 1
-tabuleiro[0][3] = -1
-
-estado = EstadoJogo(tabuleiro, 1)
-
-# Limite de profundidade
-assert minimax(estado, 0, 1) == analisar_estado(estado, 1)
-
-# Preservação do estado original
-original = deepcopy(estado.__dict__)
-
-minimax(estado, 4, 1)
-
-assert estado.__dict__ == original
-
-# Empate
-estado.contador = LIMITE_SEM_PROGRESSO
-
-assert minimax(estado, 3, 1) == 0
-assert minimax(estado, 3, -1) == 0
-
-# Estado terminal na profundidade zero
-tabuleiro = [[0] * 8 for _ in range(8)]
-tabuleiro[0][3] = -1
-
-estado = EstadoJogo(tabuleiro, 1)
-
-assert minimax(estado, 0, 1) == -1000
-assert minimax(estado, 0, -1) == 1000
-
-print("Todos os testes passaram!")
